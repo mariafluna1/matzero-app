@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>MatZero — Matemática do Zero</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-elevated: #141b33;
+      --bg-card: #1b2442;
+      --bg-card-hover: #222d52;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --cyan: #22d3ee;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overscroll-behavior-y: contain;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 520px;
+      margin: 0 auto;
+      position: relative;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(99, 102, 241, 0.16), transparent 45%),
+        radial-gradient(circle at 95% 15%, rgba(34, 211, 238, 0.12), transparent 40%),
+        var(--bg);
+    }
+
+    /* Header */
+    .topbar {
+      padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      backdrop-filter: blur(14px);
+      z-index: 20;
+      user-select: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stats-pills {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .pill.streak {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(244, 63, 94, 0.18));
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+
+    .pill.xp {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.3);
+      color: #67e8f9;
+    }
+
+    /* Main Scroll Area */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 28px;
+      scroll-behavior: smooth;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(20, 27, 51, 0.92);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      z-index: 20;
+      user-select: none;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 48px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+    }
+
+    /* Hero Progress Card */
+    .hero-card {
+      background: linear-gradient(135deg, #1e2952 0%, #172042 100%);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      right: -35px;
+      top: -40px;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.22), transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .hero-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .progress-bar-wrap {
+      background: rgba(255, 255, 255, 0.08);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), var(--cyan), var(--emerald));
+      transition: width 0.5s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Week Section */
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 2px 12px;
+    }
+
+    .week-badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      color: var(--primary-light);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .week-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Day Cards */
+    .day-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .day-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+      text-align: left;
+      width: 100%;
+      color: var(--text);
+    }
+
+    .day-card:active {
+      transform: scale(0.985);
+    }
+
+    .day-card.mastered {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), var(--bg-card));
+    }
+
+    .day-card.needs-help {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), var(--bg-card));
+    }
+
+    .day-icon {
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+      border-radius: 15px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+    }
+
+    .day-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-kicker {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .day-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 2px 0;
+    }
+
+    .day-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .chip-todo { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+    .chip-mastered { background: rgba(16,185,129,0.2); color: #34d399; }
+    .chip-help { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .chip-prog { background: rgba(99,102,241,0.22); color: #a5b4fc; }
+
+    /* Lesson / Study View */
+    .back-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .mode-tab {
+      min-height: 42px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Feynman Story Cards */
+    .feynman-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feynman-step {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .feynman-h {
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin: 0 0 12px;
+      line-height: 1.3;
+    }
+
+    .feynman-body {
+      font-size: 0.96rem;
+      color: #e2e8f0;
+      margin: 0 0 14px;
+    }
+
+    .analogy-box {
+      background: rgba(34, 211, 238, 0.09);
+      border-left: 4px solid var(--cyan);
+      border-radius: 0 12px 12px 0;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      color: #cffafe;
+      margin: 12px 0;
+    }
+
+    .example-box {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(129, 140, 248, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-top: 12px;
+    }
+
+    .card-nav {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, var(--primary), var(--cyan));
+      color: #fff;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 0 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Quiz / Practice */
+    .quiz-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.25s ease;
+    }
+
+    .quiz-progress {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0 0 16px;
+      line-height: 1.4;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      min-height: 50px;
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .opt-btn:active { transform: scale(0.99); }
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald);
+      color: #6ee7b7;
+    }
+    .opt-btn.wrong {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .feedback-box.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .feedback-box.err {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .calm-banner {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(34, 211, 238, 0.15));
+      border: 1px solid rgba(34, 211, 238, 0.4);
+    }
+
+    /* Help Center (Videos + AI Prompt) */
+    .help-section {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .help-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .help-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .video-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      min-height: 48px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .prompt-box {
+      background: #090d1a;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    /* Badges & Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .stat-lbl {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .badge-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+
+    .badge-card.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--bg-card));
+    }
+
+    .badge-ico { font-size: 2rem; margin-bottom: 6px; }
+    .badge-name { font-size: 0.86rem; font-weight: 800; margin-bottom: 3px; }
+    .badge-desc { font-size: 0.74rem; color: var(--text-muted); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #10b981;
+      color: #06281e;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">M0</div>
+        <div>
+          <span class="brand-title">MatZero</span>
+          <span class="brand-sub">Matemática com Feynman</span>
+        </div>
+      </div>
+      <div class="stats-pills">
+        <div class="pill streak" title="Ofensiva de estudos">🔥 <span id="hdrStreak">0</span>d</div>
+        <div class="pill xp" title="Pontos de experiência">⚡ <span id="hdrXp">0</span> XP</div>
+      </div>
+    </header>
+
+    <main class="main" id="mainView"></main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home">
+        <span class="nav-ico">🗺️</span>
+        <span>Trilha</span>
+      </button>
+      <button class="nav-btn" data-tab="review">
+        <span class="nav-ico">🧠</span>
+        <span>Revisar</span>
+      </button>
+      <button class="nav-btn" data-tab="badges">
+        <span class="nav-ico">🏆</span>
+        <span>Conquistas</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const CURRICULUM = [
+      {
+        day: 1, week: 1, icon: "🧱",
+        title: "Onde cada número mora",
+        subtitle: "Unidade, dezena e centena sem mistério",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Números são como caixas de dinheiro",
+            body: "Imagine que você tem moedas de R$ 1, notas de R$ 10 e notas de R$ 100. Cada lugar onde o número fica mostra quanto ele realmente vale!",
+            analogy: "No número 245: o 5 vale 5 moedas (unidade), o 4 vale 4 notas de dez (dezena = 40) e o 2 vale 2 notas de cem (centena = 200).",
+            example: "Se o 4 mudar para o começo (425), ele passa a valer 400! O lugar manda no valor."
+          },
+          {
+            step: "Por que isso importa?",
+            title: "O segredo de nunca errar contas armadas",
+            body: "Quando você entende a 'casa' de cada número, somar e subtrair vira só juntar moeda com moeda e nota de 10 com nota de 10.",
+            analogy: "Você nunca mistura moedas de 1 real com notas de 100 na hora de contar o troco.",
+            example: "Dica de ouro: sempre comece olhando da direita para a esquerda (da menor moeda para a maior nota)."
+          }
+        ],
+        videos: [
+          { label: "📺 Valor posicional (Unidade, Dezena, Centena) fácil", q: "valor posicional unidade dezena centena explicação simples" },
+          { label: "📺 Sistema de numeração decimal do zero", q: "sistema de numeração decimal matemática básica do zero" }
+        ],
+        aiPrompt: `Atue como um professor de matemática extremamente paciente e acolhedor, especialista na Técnica de Feynman. Estou recomeçando matemática do zero e hoje estudei: "Valor Posicional (Unidade, Dezena e Centena)".\n\nRegras:\n1. Explique como se estivesse ensinando uma criança inteligente, usando analogias de moedas e notas de dinheiro.\n2. Não use termos complicados.\n3. Me faça apenas UMA pergunta simples por vez e espere minha resposta antes de continuar.`,
+        questions: [
+          { q: "No número 372, quanto vale o algarismo 7?", opts: ["7", "70", "700", "2"], ans: 1, hint: "O 7 está na casa do meio (dezena = notas de 10).", explain: "Isso! O 7 está na casa das dezenas, então ele vale 7 notas de 10 = 70." },
+          { q: "Qual número tem 4 centenas, 2 dezenas e 9 unidades?", opts: ["492", "249", "429", "924"], ans: 2, hint: "4 notas de 100, 2 notas de 10 e 9 moedas de 1.", explain: "Perfeito! 400 + 20 + 9 = 429." },
+          { q: "Se você tem 1 nota de R$ 100 e 5 moedas de R$ 1, qual é o número?", opts: ["15", "105", "150", "510"], ans: 1, hint: "Não há nenhuma nota de 10, então a casa do meio fica com 0!", explain: "Exato! 1 centena, 0 dezenas e 5 unidades forma 105." },
+          { q: "Em qual número o 8 vale 800?", opts: ["185", "815", "158", "85"], ans: 1, hint: "Procure o número onde o 8 está na 3ª casa da direita para a esquerda.", explain: "Muito bem! Em 815 o 8 está na casa das centenas." }
+        ]
+      },
+      {
+        day: 2, week: 1, icon: "➕",
+        title: "Soma sem mistério",
+        subtitle: "Juntar quantidades e entender o 'vai um'",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Somar é apenas juntar grupos",
+            body: "Quando somamos dois números, colocamos moeda embaixo de moeda e nota de 10 embaixo de nota de 10.",
+            analogy: "O famoso 'vai um' não é mágica: se você juntou 12 moedas de R$ 1, você troca 10 moedas por 1 nota de R$ 10 e fica com 2 moedas!",
+            example: "27 + 15: 7 + 5 = 12 (fica o 2 na unidade e 'sobe' 1 nota de 10). Na dezena: 1 + 2 + 1 = 4. Resultado: 42."
+          },
+          {
+            step: "Truque mental",
+            title: "Arredonde para somar de cabeça",
+            body: "Quer somar 29 + 14 rápido? Pense que 29 é quase 30! Pegue 1 emprestado do 14: vira 30 + 13 = 43.",
+            analogy: "É como completar uma nota fechada antes de contar o resto.",
+            example: "19 + 8 = 20 + 7 = 27. Muito mais leve!"
+          }
+        ],
+        videos: [
+          { label: "📺 Como somar com 'vai um' passo a passo", q: "adição com reserva vai um explicação fácil" },
+          { label: "📺 Dicas de soma mental rápida", q: "como somar de cabeça rápido matemática básica" }
+        ],
+        aiPrompt: `Atue como um professor de matemática paciente usando a Técnica de Feynman. Estou recomeçando do zero e hoje estudei "Adição e o motivo do 'vai um'".\n\nMe ajude a praticar somas simples do dia a dia usando a analogia de trocar 10 moedas por 1 nota de 10. Sem pressa, uma conta fácil por vez, esperando minha resposta.`,
+        questions: [
+          { q: "Quanto é 28 + 15?", opts: ["33", "43", "313", "42"], ans: 1, hint: "8 + 5 = 13 (fica 3 e sobe 1 dezena).", explain: "Show! 8 + 5 = 13 (sobe 1). 1 + 2 + 1 = 4. Total: 43." },
+          { q: "Por que dizemos 'vai um' na soma 17 + 16?", opts: ["Porque 7+6 dá 13, e 10 unidades viram 1 dezena", "É apenas uma regra sem motivo", "Para aumentar o número", "Porque 1+1 dá 2"], ans: 0, hint: "Lembre da troca de 10 moedas por 1 nota de 10.", explain: "Exatamente! 10 unidades formam 1 nova dezena." },
+          { q: "Quanto é 49 + 6 usando o truque de arredondar?", opts: ["53", "54", "55", "56"], ans: 2, hint: "49 + 1 = 50. Sobram 5 do 6!", explain: "Isso! 50 + 5 = 55." },
+          { q: "Você tinha R$ 135 e ganhou R$ 48. Com quanto ficou?", opts: ["173", "183", "182", "193"], ans: 1, hint: "5 + 8 = 13 (sobe 1). Depois 1 + 3 + 4 = 8.", explain: "Perfeito! R$ 183." }
+        ]
+      },
+      {
+        day: 3, week: 1, icon: "➖",
+        title: "Subtração de verdade",
+        subtitle: "O 'pedir emprestado' explicado sem decoreba",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Trocar uma nota grande por troco",
+            body: "Imagine que você precisa pagar R$ 7, mas só tem 2 moedas de R$ 1 e 4 notas de R$ 10 (R$ 42). Você não consegue tirar 7 de 2!",
+            analogy: "O que você faz na vida real? Pega 1 nota de R$ 10 e 'destroca' por 10 moedas! Agora você tem 3 notas de R$ 10 e 12 moedas de R$ 1.",
+            example: "42 − 7: 12 moedas − 7 moedas = 5 moedas. Com as 3 notas de R$ 10 que sobraram: 35!"
+          }
+        ],
+        videos: [
+          { label: "📺 Subtração com empréstimo explicada fácil", q: "subtração com reagrupamento pedir emprestado fácil" },
+          { label: "📺 Subtração com zeros no meio (ex: 100 - 37)", q: "subtração com zero pedir emprestado explicação simples" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Estou aprendendo "Subtração e pedir emprestado" do zero.\n\nUse a analogia de destrocar uma nota de R$ 10 em 10 moedas de R$ 1. Me dê um exemplo bem simples e depois faça uma pergunta por vez para eu treinar.`,
+        questions: [
+          { q: "Quanto é 42 − 7?", opts: ["33", "35", "45", "25"], ans: 1, hint: "Destroque 1 dezena: 12 − 7 = 5, e sobram 3 dezenas.", explain: "Acertou! 42 − 7 = 35." },
+          { q: "Na conta 53 − 18, por que o 3 vira 13?", opts: ["Porque pegamos 1 dezena (10) emprestada do 5", "Porque somamos 10 do nada", "Porque 3 + 1 = 4", "Para facilitar a multiplicação"], ans: 0, hint: "1 nota de 10 vale 10 moedas.", explain: "Isso! O 5 vira 4 dezenas e passa 10 unidades para o 3." },
+          { q: "Quanto é 100 − 25?", opts: ["85", "75", "65", "80"], ans: 1, hint: "Pense em R$ 100 pagando algo de R$ 25.", explain: "Perfeito! O troco de 100 menos 25 é 75." },
+          { q: "Tinha 61 figurinhas e dei 14. Quantas sobraram?", opts: ["57", "47", "43", "53"], ans: 1, hint: "11 − 4 = 7. O 6 virou 5, então 5 − 1 = 4.", explain: "Muito bem! 47 figurinhas." }
+        ]
+      },
+      {
+        day: 4, week: 1, icon: "✖️",
+        title: "Multiplicação como atalho",
+        subtitle: "Entender a tabuada sem precisar decorar tudo",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Multiplicar é somar mais rápido",
+            body: "Em vez de escrever 5 + 5 + 5 + 5, a matemática criou um atalho: 4 × 5 (quatro vezes o cinco).",
+            analogy: "Pense em 4 caixas fechadas, cada uma com 5 chocolates. Quantos chocolates tem ao todo? 5 + 5 + 5 + 5 = 20!",
+            example: "Esqueceu quanto é 6 × 7? Você sabe 5 × 7 = 35! É só somar mais um 7: 35 + 7 = 42."
+          }
+        ],
+        videos: [
+          { label: "📺 Como entender multiplicação e tabuada sem decorar", q: "como aprender tabuada sem decorar técnica fácil" },
+          { label: "📺 Multiplicação com dois algarismos passo a passo", q: "multiplicação passo a passo matemática do zero" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Multiplicação como atalho da soma".\n\nMe ensine a pensar em multiplicação usando grupos (caixas com itens dentro) e como descobrir tabuadas difíceis a partir das fáceis (como 2x, 5x, 10x). Faça uma pergunta por vez.`,
+        questions: [
+          { q: "O que significa 3 × 6?", opts: ["3 + 6", "6 + 6 + 6", "3 + 3 + 3", "6 dividido por 3"], ans: 1, hint: "São 3 grupos de 6.", explain: "Exato! 3 vezes o 6 é 6 + 6 + 6 = 18." },
+          { q: "Se 5 × 8 = 40, quanto é 6 × 8?", opts: ["45", "46", "48", "56"], ans: 2, hint: "É só somar mais um 8 em cima de 40!", explain: "Genial! 40 + 8 = 48." },
+          { q: "Uma semana tem 7 dias. Quantos dias têm 4 semanas?", opts: ["21", "24", "28", "32"], ans: 2, hint: "4 × 7: o dobro de 7 é 14, e o dobro de 14 é...", explain: "Isso! 4 × 7 = 28 dias." },
+          { q: "Quanto é qualquer número multiplicado por 0 (ex: 9 × 0)?", opts: ["9", "0", "1", "90"], ans: 1, hint: "0 caixas com 9 balas = quantas balas?", explain: "Zero! Se você tem 0 grupos, não tem nada." }
+        ]
+      },
+      {
+        day: 5, week: 1, icon: "🍕",
+        title: "Divisão justa",
+        subtitle: "Repartir em partes iguais e entender o resto",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Dividir é o contrário de multiplicar",
+            body: "Dividir 20 por 4 é fazer a pergunta: 'Se eu repartir 20 balas igualmente para 4 amigos, quantas cada um ganha?'",
+            analogy: "Ou pense ao contrário: 'Que número vezes 4 dá 20?' A resposta é 5!",
+            example: "E se forem 13 balas para 4 amigos? Cada um ganha 3 (3 × 4 = 12) e SOBRA 1 bala (esse é o resto)."
+          }
+        ],
+        videos: [
+          { label: "📺 Divisão do zero (para quem nunca entendeu)", q: "divisão do zero explicação muito fácil" },
+          { label: "📺 O que é o resto na divisão", q: "divisão com resto explicação simples" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Divisão justa e resto".\n\nMe ajude a perder o medo da divisão usando a ideia de repartir pizzas ou balas entre amigos e checar com a multiplicação. Uma pergunta simples por vez.`,
+        questions: [
+          { q: "24 reais divididos igualmente para 4 pessoas dá quanto para cada?", opts: ["R$ 4", "R$ 5", "R$ 6", "R$ 8"], ans: 2, hint: "Qual número vezes 4 dá 24?", explain: "Perfeito! 4 × 6 = 24, então R$ 6 para cada." },
+          { q: "Dividindo 15 chocolates para 2 crianças, quanto sobra de resto?", opts: ["0", "1", "2", "3"], ans: 1, hint: "Cada uma ganha 7 (2 × 7 = 14). Falta quanto para 15?", explain: "Isso! Sobra 1 chocolate." },
+          { q: "Quanto é 35 ÷ 5?", opts: ["6", "7", "8", "5"], ans: 1, hint: "5 vezes quanto dá 35?", explain: "Exato! 5 × 7 = 35." },
+          { q: "Se 48 ÷ 6 = 8, então quanto é 8 × 6?", opts: ["42", "48", "54", "64"], ans: 1, hint: "Divisão e multiplicação são caminhos de ida e volta!", explain: "48! Entender essa ida e volta resolve quase tudo." }
+        ]
+      },
+      {
+        day: 6, week: 1, icon: "🚦",
+        title: "Quem manda primeiro",
+        subtitle: "Ordem das operações sem cair em pegadinhas",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Existe uma fila VIP nas contas",
+            body: "Se você vir 2 + 3 × 4, muita gente faz 2 + 3 = 5 e depois 5 × 4 = 20. Cuidado: na matemática, multiplicar e dividir têm prioridade VIP!",
+            analogy: "Pense numa fila de banco: primeiro passam os parênteses ( ), depois Multiplicação e Divisão (× ÷), e por último Soma e Subtração (+ −).",
+            example: "Em 2 + 3 × 4: primeiro fazemos 3 × 4 = 12. Só depois somamos 2 + 12 = 14!"
+          }
+        ],
+        videos: [
+          { label: "📺 Ordem das operações (PEMDAS) fácil", q: "ordem das operações expressões numéricas simples" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Ordem das Operações (parênteses, × ÷ antes de + −)".\n\nMe dê expressões bem curtinhas (tipo 2 + 3 × 4) para eu treinar sem cair em pegadinhas, explicando o porquê com calma.`,
+        questions: [
+          { q: "Quanto é 2 + 3 × 4?", opts: ["20", "14", "24", "9"], ans: 1, hint: "Faça a multiplicação antes da soma!", explain: "Boa! 3 × 4 = 12, depois 2 + 12 = 14." },
+          { q: "Quanto é (2 + 3) × 4?", opts: ["14", "20", "10", "24"], ans: 1, hint: "Os parênteses mandam resolver o que está dentro primeiro!", explain: "Isso! (2 + 3) = 5, depois 5 × 4 = 20." },
+          { q: "Quanto é 10 − 8 ÷ 2?", opts: ["1", "6", "4", "2"], ans: 1, hint: "Divisão vem antes da subtração: 8 ÷ 2 = 4.", explain: "Acertou! 10 − 4 = 6." },
+          { q: "Quem tem prioridade máxima em uma conta?", opts: ["A soma", "O que está entre parênteses ( )", "O que vem na esquerda", "A subtração"], ans: 1, hint: "É o grupo mais VIP da fila.", explain: "Parênteses sempre vêm primeiro!" }
+        ]
+      },
+      {
+        day: 7, week: 1, icon: "🧭",
+        title: "Revisão Inteligente — Semana 1",
+        subtitle: "Treino focado nos pontos que você mais precisa",
+        isAdaptiveReview: true, reviewDays: [1, 2, 3, 4, 5, 6],
+        cards: [
+          {
+            step: "Diagnóstico da Semana 1",
+            title: "Você completou a primeira semana!",
+            body: "Esta revisão olha automaticamente para os seus acertos e erros dos dias 1 a 6 e monta perguntas sob medida para fixar a base.",
+            analogy: "Errar na revisão não é ruim — é o GPS mostrando exatamente onde vale reforçar antes da Semana 2!",
+            example: "Vá para a aba 'Praticar' para fazer sua revisão personalizada."
+          }
+        ],
+        videos: [
+          { label: "📺 Revisão das 4 operações básicas", q: "quatro operações básicas revisão fácil" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Acabei a Semana 1 de matemática do zero (valor posicional, soma, subtração, multiplicação, divisão e ordem das operações).\n\nFaça um mini-quiz misto comigo, bem leve, uma pergunta por vez, para testar minha confiança.`,
+        questions: [
+          { q: "Quanto é 15 + 28?", opts: ["33", "43", "42", "313"], ans: 1, hint: "5 + 8 = 13 (sobe 1).", explain: "43!" },
+          { q: "Quanto é 50 − 16?", opts: ["44", "34", "36", "46"], ans: 1, hint: "50 − 10 = 40, depois 40 − 6.", explain: "34!" },
+          { q: "Quanto é 5 + 2 × 5?", opts: ["35", "15", "25", "12"], ans: 1, hint: "2 × 5 primeiro!", explain: "2 × 5 = 10, mais 5 = 15." },
+          { q: "36 balas para 6 amigos dá quantas para cada?", opts: ["5", "6", "7", "8"], ans: 1, hint: "6 × quanto = 36?", explain: "6 balas para cada!" }
+        ]
+      },
+      {
+        day: 8, week: 2, icon: "🌡️",
+        title: "Números Negativos",
+        subtitle: "Entendendo o que existe abaixo de zero",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "O zero não é o fim da linha",
+            body: "Números negativos (como −5) simplesmente significam 'faltando' ou 'abaixo de zero'.",
+            analogy: "Pense no termômetro num dia congelante (−3 °C) ou no saldo do banco: se você tem R$ 10 e gasta R$ 15, ficou devendo R$ 5 (saldo −5).",
+            example: "−5 + 8: você devia 5, pagou 8. Quitou a dívida e ainda sobrou +3!"
+          }
+        ],
+        videos: [
+          { label: "📺 Números negativos e regra de sinais sem decorar", q: "números negativos soma e subtração explicação fácil" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Números Negativos".\n\nMe ensine a somar e subtrair números negativos usando apenas a analogia de 'dinheiro que tenho vs. dívida' ou 'temperatura'. Uma pergunta por vez.`,
+        questions: [
+          { q: "Você devia R$ 10 (−10) e pagou R$ 6 (+6). Como ficou seu saldo?", opts: ["+4", "−4", "−16", "+16"], ans: 1, hint: "Pagou parte da dívida, ainda deve quanto?", explain: "Isso! Ainda deve R$ 4, ou seja, −4." },
+          { q: "A temperatura estava em −2 °C e subiu 5 °C. Foi para quanto?", opts: ["−7 °C", "+3 °C", "+7 °C", "−3 °C"], ans: 1, hint: "Subiu 2 para chegar no zero, e depois subiu mais 3.", explain: "Perfeito! +3 °C." },
+          { q: "Qual número é MAIOR: −2 ou −10?", opts: ["−10", "−2", "São iguais", "Não dá para saber"], ans: 1, hint: "É melhor dever 2 reais ou dever 10 reais?", explain: "−2 é maior! Ele está mais perto de sair da dívida." },
+          { q: "Quanto é 4 − 9?", opts: ["5", "−5", "−13", "13"], ans: 1, hint: "Você tem 4 e precisa pagar 9.", explain: "−5! Faltam 5." }
+        ]
+      },
+      {
+        day: 9, week: 2, icon: "🍫",
+        title: "Frações sem medo",
+        subtitle: "O número de cima e o número de baixo",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Fração é só um pedaço de algo inteiro",
+            body: "Uma fração tem dois números: o de BAIXO mostra em quantos pedaços iguais dividimos a barra de chocolate; o de CIMA mostra quantos pedaços você pegou.",
+            analogy: "Na fração 3/4: cortamos a pizza em 4 fatias iguais (número de baixo) e você comeu 3 fatias (número de cima).",
+            example: "E se você comeu 4/4? Comeu os 4 pedaços de 4 — ou seja, a pizza inteira (1)!"
+          }
+        ],
+        videos: [
+          { label: "📺 O que é fração explicado do zero", q: "frações explicação fácil do zero" },
+          { label: "📺 Soma de frações sem complicação", q: "soma de frações explicação simples" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Frações (pedaços de um todo)".\n\nUse analogias de pizza e barra de chocolate para me fazer visualizar o numerador e o denominador. Faça uma pergunta fácil por vez.`,
+        questions: [
+          { q: "Você dividiu uma pizza em 8 fatias e comeu 3. Qual fração representa o que você comeu?", opts: ["8/3", "3/8", "3/5", "5/8"], ans: 1, hint: "Embaixo vai o total de fatias (8). Em cima vai o que você pegou (3).", explain: "Exato! 3/8." },
+          { q: "Qual fração representa METADE de uma barra de chocolate?", opts: ["1/4", "1/2", "2/3", "1/3"], ans: 1, hint: "Dividiu em 2 partes iguais e pegou 1.", explain: "Isso! 1/2 é metade." },
+          { q: "Se você tem 2/5 de um bolo e ganha mais 1/5, com quanto fica?", opts: ["3/10", "3/5", "2/5", "1/5"], ans: 1, hint: "Os pedaços continuam sendo quintos! Só some os pedaços de cima.", explain: "Muito bem! 2 pedaços + 1 pedaço = 3/5." },
+          { q: "O que é maior: 1/2 de uma pizza ou 1/4 da mesma pizza?", opts: ["1/4", "1/2", "São iguais", "Depende"], ans: 1, hint: "Dividir para 2 pessoas dá fatias maiores do que dividir para 4!", explain: "1/2 é bem maior!" }
+        ]
+      },
+      {
+        day: 10, week: 2, icon: "🪙",
+        title: "Números com Vírgula",
+        subtitle: "Decimais são iguais a Reais e Centavos",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Você já usa decimais todo dia no mercado",
+            body: "Tudo o que vem ANTES da vírgula são reais inteiros. Tudo o que vem DEPOIS da vírgula são pedaços (centavos).",
+            analogy: "R$ 3,50 são 3 reais inteiros e metade de 1 real (50 centavos). E R$ 3,5 é exatamente a mesma coisa que R$ 3,50!",
+            example: "Para somar ou subtrair com vírgula, a única regra é: vírgula embaixo de vírgula!"
+          }
+        ],
+        videos: [
+          { label: "📺 Números decimais (vírgula) sem erro", q: "operações com números decimais explicação fácil" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Números Decimais (com vírgula)".\n\nUse a analogia de dinheiro (reais e centavos) para me ajudar a somar e comparar números com vírgula. Uma pergunta por vez.`,
+        questions: [
+          { q: "Quanto é R$ 2,50 + R$ 1,25?", opts: ["R$ 3,25", "R$ 3,75", "R$ 3,55", "R$ 4,00"], ans: 1, hint: "2 reais + 1 real = 3 reais. 50 centavos + 25 centavos = 75 centavos.", explain: "Perfeito! R$ 3,75." },
+          { q: "Qual número é MAIOR: 1,5 ou 1,25?", opts: ["1,25", "1,5", "São iguais", "1,25 é 5x maior"], ans: 1, hint: "Pense em dinheiro: R$ 1,50 vs R$ 1,25!", explain: "1,5 (= 1,50) é maior que 1,25!" },
+          { q: "Quanto é 5,0 − 1,5?", opts: ["4,5", "3,5", "3,0", "4,0"], ans: 1, hint: "De R$ 5,00 tire R$ 1,50.", explain: "Sobra R$ 3,50 (3,5)!" },
+          { q: "Como escrevemos 'meio' (1/2) em número com vírgula?", opts: ["0,2", "0,5", "1,2", "0,25"], ans: 1, hint: "Metade de R$ 1,00 é R$ 0,50.", explain: "Isso! 0,5." }
+        ]
+      },
+      {
+        day: 11, week: 2, icon: "🏷️",
+        title: "Porcentagem na prática",
+        subtitle: "Calcular 10%, 25% e 50% de cabeça",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "'Por cento' significa 'de cada 100'",
+            body: "50% é metade (50 de 100). 25% é um quarto (metade da metade). E o truque mais útil da vida é 10%!",
+            analogy: "Para achar 10% de qualquer número, basta andar com a vírgula 1 casa para a esquerda (ou cortar um zero do final)!",
+            example: "10% de R$ 80 = R$ 8. Quer achar 20%? É o dobro de 10%: 2 × 8 = R$ 16!"
+          }
+        ],
+        videos: [
+          { label: "📺 Porcentagem de cabeça (truque dos 10%)", q: "como calcular porcentagem rápido de cabeça" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Porcentagem (50%, 25% e o truque dos 10%)".\n\nMe dê situações de descontos em loja para eu treinar de cabeça, começando bem devagar, uma pergunta por vez.`,
+        questions: [
+          { q: "Quanto é 50% de R$ 120?", opts: ["R$ 50", "R$ 60", "R$ 24", "R$ 12"], ans: 1, hint: "50% é exatamente a metade!", explain: "Metade de 120 é R$ 60!" },
+          { q: "Quanto é 10% de R$ 200?", opts: ["R$ 2", "R$ 20", "R$ 10", "R$ 50"], ans: 1, hint: "Corte um zero do final de 200.", explain: "Isso! R$ 20." },
+          { q: "Uma camisa de R$ 100 está com 20% de desconto. Quanto você vai pagar?", opts: ["R$ 20", "R$ 80", "R$ 90", "R$ 70"], ans: 1, hint: "20% de 100 é 20. Tire 20 de 100!", explain: "Você paga R$ 80!" },
+          { q: "Quanto é 25% de 40?", opts: ["20", "10", "5", "15"], ans: 1, hint: "25% é a metade da metade!", explain: "Metade de 40 é 20; metade de 20 é 10!" }
+        ]
+      },
+      {
+        day: 12, week: 2, icon: "🍰",
+        title: "Regra de Três Simples",
+        subtitle: "A proporção mágica das receitas",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "Se um lado dobra, o outro também dobra",
+            body: "Regra de três é apenas manter a proporção quando você já conhece 3 valores e quer descobrir o 4º.",
+            analogy: "Se 1 bolo usa 3 ovos, 2 bolos usam 6 ovos. E se 2 cadernos custam R$ 14, quanto custam 5 cadernos? Primeiro ache o preço de 1 caderno (R$ 7) e depois multiplique por 5 (R$ 35)!",
+            example: "Dica Feynman: achar o valor de '1 unidade' antes costuma ser mais fácil do que decorar fórmulas!"
+          }
+        ],
+        videos: [
+          { label: "📺 Regra de três simples explicada sem complicar", q: "regra de três simples explicação fácil do zero" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Regra de Três Simples (Proporção)".\n\nMe ajude a resolver problemas do dia a dia (receitas, compras, distância) usando lógica simples antes de qualquer fórmula. Uma pergunta por vez.`,
+        questions: [
+          { q: "Se 3 pães custam R$ 6, quanto custam 5 pães?", opts: ["R$ 8", "R$ 10", "R$ 12", "R$ 15"], ans: 1, hint: "Descubra quanto custa 1 pão primeiro (6 ÷ 3 = 2).", explain: "Cada pão custa R$ 2, então 5 pães custam R$ 10!" },
+          { q: "Um carro faz 10 km com 1 litro de gasolina. Quantos km faz com 4 litros?", opts: ["14 km", "40 km", "25 km", "100 km"], ans: 1, hint: "4 vezes mais gasolina = 4 vezes mais distância.", explain: "40 km!" },
+          { q: "Uma receita para 4 pessoas usa 2 xícaras de farinha. Para 8 pessoas, quantas xícaras?", opts: ["3", "4", "6", "8"], ans: 1, hint: "8 pessoas é o dobro de 4 pessoas.", explain: "O dobro: 4 xícaras!" },
+          { q: "Se 2 horas de trabalho rendem R$ 50, quanto rendem 6 horas?", opts: ["R$ 100", "R$ 150", "R$ 200", "R$ 300"], ans: 1, hint: "6 horas é 3 vezes mais que 2 horas.", explain: "3 × 50 = R$ 150!" }
+        ]
+      },
+      {
+        day: 13, week: 2, icon: "⚖️",
+        title: "Primeiras Equações (O mistério do x)",
+        subtitle: "Descobrir o valor escondido usando a balança",
+        cards: [
+          {
+            step: "Ideia Central (Feynman)",
+            title: "O 'x' é só uma caixinha fechada",
+            body: "Quando você vê x + 3 = 10, não se assuste com a letra! Ela só significa: 'Qual número somado com 3 dá 10?'",
+            analogy: "Pense numa balança de dois pratos equilibrada: o que você tirar de um lado, precisa tirar igualzinho do outro para ela não tombar.",
+            example: "Em x + 3 = 10: tiramos 3 dos dois lados → x = 10 − 3 → x = 7!"
+          }
+        ],
+        videos: [
+          { label: "📺 Equação do 1º grau do zero (método da balança)", q: "equação do primeiro grau explicação fácil do zero" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Hoje estudei "Primeiras Equações (descobrir o x)".\n\nUse a analogia da caixinha misteriosa e da balança equilibrada. Me dê equações bem simples como x + 4 = 9 ou 2x = 10, uma por vez.`,
+        questions: [
+          { q: "Se x + 5 = 12, quanto vale o x?", opts: ["5", "7", "17", "6"], ans: 1, hint: "Qual número mais 5 dá 12?", explain: "Isso! 7 + 5 = 12, então x = 7." },
+          { q: "Se 2 × x = 14 (escrito como 2x = 14), quanto vale x?", opts: ["12", "7", "28", "16"], ans: 1, hint: "O dobro de qual número dá 14?", explain: "x = 7!" },
+          { q: "Se x − 4 = 6, quanto vale x?", opts: ["2", "10", "24", "4"], ans: 1, hint: "De qual número eu tiro 4 e ainda sobra 6?", explain: "10 − 4 = 6, então x = 10!" },
+          { q: "Por que a equação parece uma balança?", opts: ["Porque os dois lados do '=' precisam ter o mesmo peso/valor", "Porque só funciona com quilos", "Porque x sempre vale 0", "Para confundir"], ans: 0, hint: "O sinal de igual '=' é o centro da balança.", explain: "Exato! Tudo o que faz de um lado faz do outro." }
+        ]
+      },
+      {
+        day: 14, week: 2, icon: "🎓",
+        title: "Missão Final — 14 Dias",
+        subtitle: "Desafio adaptativo + mapa dos seus pontos fortes",
+        isAdaptiveReview: true, reviewDays: [8, 9, 10, 11, 12, 13],
+        cards: [
+          {
+            step: "Parabéns por chegar até aqui!",
+            title: "Você construiu uma base sólida em 2 semanas",
+            body: "Esta missão final mistura os desafios da Semana 2 (e dá atenção extra aos temas em que você teve mais dúvidas).",
+            analogy: "Matemática não é dom — é igual andar de bicicleta: depois que você entende o equilíbrio, não esquece mais.",
+            example: "Vá para 'Praticar' para concluir sua Missão Final!"
+          }
+        ],
+        videos: [
+          { label: "📺 O que estudar depois da matemática básica", q: "roteiro matemática básica próximos passos" }
+        ],
+        aiPrompt: `Atue como um professor paciente usando a Técnica de Feynman. Acabei um cronograma de 14 dias de matemática do zero (operações, negativos, frações, decimais, porcentagem, regra de três e equações simples).\n\nMe parabenize e faça uma pequena revisão mista comigo, uma pergunta por vez, e depois sugira meu próximo passo.`,
+        questions: [
+          { q: "Quanto é 10% de R$ 150?", opts: ["R$ 1,50", "R$ 15", "R$ 30", "R$ 5"], ans: 1, hint: "Corte um zero do final!", explain: "R$ 15!" },
+          { q: "Se x + 8 = 20, quanto vale x?", opts: ["28", "12", "10", "8"], ans: 1, hint: "20 − 8 = ?", explain: "x = 12!" },
+          { q: "Quanto é R$ 4,50 + R$ 2,50?", opts: ["R$ 6,00", "R$ 7,00", "R$ 6,50", "R$ 7,50"], ans: 1, hint: "50 centavos + 50 centavos = 1 real!", explain: "R$ 7,00!" },
+          { q: "Tinha −3 °C e esquentou 7 °C. Foi para quanto?", opts: ["−10 °C", "+4 °C", "+10 °C", "−4 °C"], ans: 1, hint: "Subiu 3 até o zero e mais 4.", explain: "+4 °C!" }
+        ]
+      }
+    ];
+
+    const BADGES = [
+      { id: "first_step", icon: "🌱", name: "Primeiro Passo", desc: "Completou o Dia 1 da jornada" },
+      { id: "streak_3", icon: "🔥", name: "3 Dias de Fogo", desc: "Manteve ofensiva de 3 dias" },
+      { id: "streak_7", icon: "🏆", name: "Semana Invicta", desc: "Manteve ofensiva de 7 dias" },
+      { id: "week1_done", icon: "💪", name: "Base de Aço", desc: "Concluiu toda a Semana 1" },
+      { id: "no_fear_frac", icon: "🍕", name: "Sem Medo de Fração", desc: "Dominou o Dia 9" },
+      { id: "comeback", icon: "💙", name: "Persistência", desc: "Usou a Central de Socorro para tirar dúvida" },
+      { id: "master_14", icon: "🎓", name: "Missão 14 Dias", desc: "Completou o cronograma inicial!" }
+    ];
+
+    const STORAGE_KEY = "matzero_state_v1";
+
+    function defaultState() {
+      return {
+        xp: 0,
+        streak: 0,
+        lastStudyDate: null,
+        badges: [],
+        days: {} // { [dayNum]: { attempts, correct, wrong, status: 'todo'|'prog'|'help'|'mastered' } }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn(e);
+      }
+    }
+
+    let state = loadState();
+    let currentTab = "home";
+    let activeDay = null;
+    let lessonMode = "cards"; // 'cards' | 'quiz' | 'help'
+    let cardIdx = 0;
+    let quizState = null;
+
+    function todayISO() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function registerStudyActivity() {
+      const today = todayISO();
+      if (state.lastStudyDate === today) return;
+      if (state.lastStudyDate) {
+        const prev = new Date(state.lastStudyDate);
+        const cur = new Date(today);
+        const diffDays = Math.round((cur - prev) / 86400000);
+        state.streak = diffDays === 1 ? state.streak + 1 : 1;
+      } else {
+        state.streak = 1;
+      }
+      state.lastStudyDate = today;
+      if (state.streak >= 3) unlockBadge("streak_3");
+      if (state.streak >= 7) unlockBadge("streak_7");
+      saveState();
+      updateHeader();
+    }
+
+    function unlockBadge(id) {
+      if (!state.badges.includes(id)) {
+        state.badges.push(id);
+        const b = BADGES.find(x => x.id === id);
+        if (b) showToast(`Conquista desbloqueada: ${b.icon} ${b.name}!`);
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function updateHeader() {
+      document.getElementById("hdrStreak").textContent = state.streak;
+      document.getElementById("hdrXp").textContent = state.xp;
+    }
+
+    function getDayStatus(dayNum) {
+      return state.days[dayNum]?.status || "todo";
+    }
+
+    function getCompletedCount() {
+      return CURRICULUM.filter(d => {
+        const s = getDayStatus(d.day);
+        return s === "mastered" || s === "prog";
+      }).length;
+    }
+
+    function buildQuizQuestions(dayObj) {
+      if (!dayObj.isAdaptiveReview) return dayObj.questions;
+      // Pull extra questions from days marked 'help' or with highest error ratio
+      const pool = [];
+      const weakDays = dayObj.reviewDays
+        .map(num => ({ num, data: state.days[num] || { wrong: 0, correct: 0 } }))
+        .sort((a, b) => (b.data.wrong - b.data.correct) - (a.data.wrong - a.data.correct));
+
+      for (const wd of weakDays) {
+        if (wd.data.wrong > 0) {
+          const src = CURRICULUM.find(c => c.day === wd.num);
+          if (src) pool.push(src.questions[0], src.questions[1]);
+        }
+      }
+      const combined = [...pool, ...dayObj.questions];
+      return combined.slice(0, 5);
+    }
+
+    function openDay(dayNum, mode = "cards") {
+      activeDay = CURRICULUM.find(d => d.day === dayNum);
+      lessonMode = mode;
+      cardIdx = 0;
+      quizState = {
+        questions: buildQuizQuestions(activeDay),
+        idx: 0,
+        correct: 0,
+        wrong: 0,
+        consecWrong: 0,
+        answered: false,
+        selected: null,
+        showCalm: false,
+        finished: false
+      };
+      render();
+    }
+
+    function renderHome() {
+      const done = getCompletedCount();
+      const pct = Math.round((done / CURRICULUM.length) * 100);
+      const helpDays = CURRICULUM.filter(d => getDayStatus(d.day) === "help").length;
+
+      const renderWeek = (weekNum, label) => {
+        const items = CURRICULUM.filter(d => d.week === weekNum).map(d => {
+          const st = getDayStatus(d.day);
+          const chipMap = {
+            todo: `<span class="status-chip chip-todo">Iniciar</span>`,
+            prog: `<span class="status-chip chip-prog">Feito</span>`,
+            help: `<span class="status-chip chip-help">Reforçar</span>`,
+            mastered: `<span class="status-chip chip-mastered">Dominado ★</span>`
+          };
+          const cls = st === "mastered" ? "mastered" : st === "help" ? "needs-help" : "";
+          return `
+            <button class="day-card ${cls}" onclick="openDay(${d.day})">
+              <div class="day-icon">${d.icon}</div>
+              <div class="day-info">
+                <div class="day-kicker">Dia ${d.day}</div>
+                <div class="day-title">${d.title}</div>
+                <div class="day-sub">${d.subtitle}</div>
+              </div>
+              ${chipMap[st]}
+            </button>
+          `;
+        }).join("");
+        return `
+          <div class="week-header">
+            <span class="week-badge">Semana ${weekNum}</span>
+            <span class="week-sub">${label}</span>
+          </div>
+          <div class="day-list">${items}</div>
+        `;
+      };
+
+      return `
+        <div class="hero-card">
+          <div class="hero-top">
+            <div>
+              <h2 class="hero-title">Sua jornada de 14 dias</h2>
+              <p class="hero-desc">${helpDays > 0 ? `Você tem ${helpDays} tema(s) em Modo Calma — sem pressa!` : "Um passo por dia, explicações simples e zero decoreba."}</p>
+            </div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width: ${pct}%"></div>
+          </div>
+          <div class="progress-meta">
+            <span>${done} de 14 dias concluídos</span>
+            <span>${pct}%</span>
+          </div>
+        </div>
+        ${renderWeek(1, "A Base dos Números")}
+        ${renderWeek(2, "Matemática da Vida Real")}
+      `;
+    }
+
+    function renderLesson() {
+      const d = activeDay;
+      let content = "";
+
+      if (lessonMode === "cards") {
+        const c = d.cards[cardIdx];
+        const isLast = cardIdx === d.cards.length - 1;
+        content = `
+          <div class="feynman-card">
+            <div class="feynman-step">${c.step} • Card ${cardIdx + 1}/${d.cards.length}</div>
+            <h3 class="feynman-h">${c.title}</h3>
+            <p class="feynman-body">${c.body}</p>
+            <div class="analogy-box">💡 <strong>Analogia:</strong> ${c.analogy}</div>
+            <div class="example-box">✏️ <strong>Na prática:</strong> ${c.example}</div>
+            <div class="card-nav">
+              ${cardIdx > 0 ? `<button class="btn-secondary" onclick="cardIdx--; render();">Anterior</button>` : ""}
+              ${isLast
+                ? `<button class="btn-primary" onclick="lessonMode='quiz'; render();">Entendi! Ir para Prática →</button>`
+                : `<button class="btn-primary" onclick="cardIdx++; render();">Próximo Card →</button>`
+              }
+            </div>
+          </div>
+        `;
+      } else if (lessonMode === "quiz") {
+        const qz = quizState;
+        if (qz.finished) {
+          const total = qz.questions.length;
+          const acc = Math.round((qz.correct / total) * 100);
+          const msg = acc >= 80
+            ? "Incrível! Você pegou esse conteúdo com muita facilidade! ⭐"
+            : acc >= 60
+              ? "Muito bom! Você avançou bem. Se quiser fixar mais, pode revisar depois."
+              : "Tudo bem errar! O cérebro aprende tentando. Que tal ver o vídeo ou colar o Prompt na IA?";
+          content = `
+            <div class="quiz-box" style="text-align:center;">
+              <div style="font-size:2.6rem; margin-bottom:8px;">${acc >= 80 ? "🌟" : acc >= 60 ? "👏" : "💙"}</div>
+              <h3 class="feynman-h">Resultado do Dia ${d.day}</h3>
+              <p class="feynman-body">${qz.correct} de ${total} acertos (${acc}%)</p>
+              <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:18px;">${msg}</p>
+              <div class="card-nav">
+                ${acc < 80 ? `<button class="btn-secondary" onclick="lessonMode='help'; render();">🆘 Ver Vídeo / Prompt IA</button>` : ""}
+                <button class="btn-primary" onclick="activeDay=null; render();">Voltar à Trilha</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const item = qz.questions[qz.idx];
+          const optsHtml = item.opts.map((opt, i) => {
+            let cls = "";
+            if (qz.answered) {
+              if (i === item.ans) cls = "correct";
+              else if (i === qz.selected) cls = "wrong";
+            }
+            return `<button class="opt-btn ${cls}" ${qz.answered ? "disabled" : ""} onclick="answerQ(${i})">${opt}</button>`;
+          }).join("");
+
+          let feedbackHtml = "";
+          if (qz.answered) {
+            const ok = qz.selected === item.ans;
+            feedbackHtml = `
+              <div class="feedback-box ${ok ? "ok" : "err"}">
+                <strong>${ok ? "✅ Mandou bem! (+15 XP)" : "💡 Quase! Veja como pensar:"}</strong><br/>
+                ${ok ? item.explain : item.hint + " — Resposta: <strong>" + item.opts[item.ans] + "</strong>."}
+              </div>
+              ${qz.showCalm ? `
+                <div class="calm-banner">
+                  <strong>💙 Modo Calma ativado:</strong> percebi que esse passo ficou confuso. Sem problema nenhum! Você pode abrir a ajuda com vídeo e prompt de IA agora.
+                  <div style="margin-top:10px;">
+                    <button class="btn-secondary" style="width:100%;" onclick="lessonMode='help'; render();">Abrir Vídeo-Aula & Prompt IA</button>
+                  </div>
+                </div>
+              ` : ""}
+              <div class="card-nav">
+                <button class="btn-primary" onclick="nextQ()">${qz.idx === qz.questions.length - 1 ? "Ver Resultado →" : "Próxima Pergunta →"}</button>
+              </div>
+            `;
+          }
+
+          content = `
+            <div class="quiz-box">
+              <div class="quiz-progress">
+                <span>Pergunta ${qz.idx + 1} de ${qz.questions.length}</span>
+                <span>Acertos: ${qz.correct}</span>
+              </div>
+              <h3 class="quiz-q">${item.q}</h3>
+              <div class="options-grid">${optsHtml}</div>
+              ${feedbackHtml}
+            </div>
+          `;
+        }
+      } else if (lessonMode === "help") {
+        const videoLinks = d.videos.map(v => `
+          <a class="video-link" href="https://www.youtube.com/results?search_query=${encodeURIComponent(v.q)}" target="_blank" rel="noopener">
+            <span>${v.label}</span>
+            <span>↗</span>
+          </a>
+        `).join("");
+
+        content = `
+          <div class="help-section">
+            <h3 class="help-title">🎬 Vídeo-aulas direcionadas</h3>
+            <p class="help-sub">Aulas curtas focadas exatamente em <strong>${d.title}</strong>:</p>
+            ${videoLinks}
+          </div>
+          <div class="help-section">
+            <h3 class="help-title">🤖 Prompt Tutor de IA (Feynman)</h3>
+            <p class="help-sub">Se o vídeo não bastar, copie este prompt e cole no ChatGPT, Gemini ou Claude:</p>
+            <div class="prompt-box" id="promptText">${escapeHtml(d.aiPrompt)}</div>
+            <button class="btn-primary" style="width:100%;" onclick="copyDayPrompt()">📋 Copiar Prompt Personalizado</button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="back-row">
+          <button class="btn-ghost" onclick="activeDay=null; render();">← Voltar</button>
+          <span style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">Dia ${d.day}: ${d.title}</span>
+        </div>
+        <div class="mode-tabs">
+          <button class="mode-tab ${lessonMode === "cards" ? "active" : ""}" onclick="lessonMode='cards'; render();">📖 Resumo</button>
+          <button class="mode-tab ${lessonMode === "quiz" ? "active" : ""}" onclick="lessonMode='quiz'; render();">✏️ Praticar</button>
+          <button class="mode-tab ${lessonMode === "help" ? "active" : ""}" onclick="lessonMode='help'; render();">🆘 Socorro</button>
+        </div>
+        ${content}
+      `;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    window.answerQ = function(optIdx) {
+      const qz = quizState;
+      if (qz.answered) return;
+      qz.answered = true;
+      qz.selected = optIdx;
+      const item = qz.questions[qz.idx];
+      const ok = optIdx === item.ans;
+
+      if (!state.days[activeDay.day]) {
+        state.days[activeDay.day] = { attempts: 0, correct: 0, wrong: 0, status: "todo" };
+      }
+      state.days[activeDay.day].attempts += 1;
+
+      if (ok) {
+        qz.correct += 1;
+        qz.consecWrong = 0;
+        state.days[activeDay.day].correct += 1;
+        state.xp += 15;
+      } else {
+        qz.wrong += 1;
+        qz.consecWrong += 1;
+        state.days[activeDay.day].wrong += 1;
+        state.xp += 3; // reward effort!
+        if (qz.consecWrong >= 2) {
+          qz.showCalm = true;
+          state.days[activeDay.day].status = "help";
+        }
+      }
+
+      registerStudyActivity();
+      saveState();
+      updateHeader();
+      render();
+    };
+
+    window.nextQ = function() {
+      const qz = quizState;
+      if (qz.idx < qz.questions.length - 1) {
+        qz.idx += 1;
+        qz.answered = false;
+        qz.selected = null;
+        qz.showCalm = false;
+      } else {
+        qz.finished = true;
+        const acc = Math.round((qz.correct / qz.questions.length) * 100);
+        const dayData = state.days[activeDay.day];
+        if (acc >= 80) {
+          dayData.status = "mastered";
+          state.xp += 30;
+          showToast("🎉 Dia dominado! +30 XP bônus!");
+        } else if (acc >= 60) {
+          dayData.status = "prog";
+          state.xp += 15;
+        } else {
+          dayData.status = "help";
+        }
+
+        if (activeDay.day === 1) unlockBadge("first_step");
+        if (activeDay.day === 9) unlockBadge("no_fear_frac");
+        if (activeDay.day === 14) unlockBadge("master_14");
+        const w1Done = [1,2,3,4,5,6,7].every(n => ["prog","mastered"].includes(getDayStatus(n)));
+        if (w1Done) unlockBadge("week1_done");
+
+        saveState();
+        updateHeader();
+      }
+      render();
+    };
+
+    window.copyDayPrompt = async function() {
+      const text = activeDay.aiPrompt;
+      try {
+        await navigator.clipboard.writeText(text);
+        unlockBadge("comeback");
+        saveState();
+        showToast("📋 Prompt copiado! Cole na sua IA favorita.");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        unlockBadge("comeback");
+        saveState();
+        showToast("📋 Prompt copiado!");
+      }
+    };
+
+    function renderReviewTab() {
+      const helpList = CURRICULUM.filter(d => getDayStatus(d.day) === "help");
+      const allTopics = CURRICULUM.map(d => `
+        <button class="day-card" onclick="openDay(${d.day}, 'help')">
+          <div class="day-icon">${d.icon}</div>
+          <div class="day-info">
+            <div class="day-kicker">Dia ${d.day} • Socorro</div>
+            <div class="day-title">${d.title}</div>
+            <div class="day-sub">Vídeo-aulas + Prompt IA personalizado</div>
+          </div>
+          <span class="status-chip chip-todo">Abrir</span>
+        </button>
+      `).join("");
+
+      return `
+        <div class="hero-card">
+          <h2 class="hero-title">Central de Revisão & Socorro 🧠</h2>
+          <p class="hero-desc">
+            ${helpList.length > 0
+              ? `Você tem ${helpList.length} assunto(s) marcados para reforço com calma.`
+              : "Nenhum ponto crítico pendente! Escolha qualquer matéria abaixo para ver vídeos ou copiar o Prompt Tutor."}
+          </p>
+        </div>
+        ${helpList.length > 0 ? `
+          <div class="week-header"><span class="week-badge">Prioridade de Reforço</span></div>
+          <div class="day-list" style="margin-bottom:18px;">
+            ${helpList.map(d => `
+              <button class="day-card needs-help" onclick="openDay(${d.day}, 'help')">
+                <div class="day-icon">${d.icon}</div>
+                <div class="day-info">
+                  <div class="day-kicker">Dia ${d.day} • Modo Calma</div>
+                  <div class="day-title">${d.title}</div>
+                  <div class="day-sub">Toque para vídeo + prompt de IA</div>
+                </div>
+                <span class="status-chip chip-help">Reforçar</span>
+              </button>
+            `).join("")}
+          </div>
+        ` : ""}
+        <div class="week-header"><span class="week-badge">Todos os Tópicos (Vídeos + Prompts)</span></div>
+        <div class="day-list">${allTopics}</div>
+      `;
+    }
+
+    function renderBadgesTab() {
+      let totalCorrect = 0, totalAttempts = 0;
+      Object.values(state.days).forEach(d => {
+        totalCorrect += d.correct || 0;
+        totalAttempts += d.attempts || 0;
+      });
+      const acc = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : 0;
+
+      const badgesHtml = BADGES.map(b => {
+        const ok = state.badges.includes(b.id);
+        return `
+          <div class="badge-card ${ok ? "unlocked" : ""}">
+            <div class="badge-ico">${b.icon}</div>
+            <div class="badge-name">${b.name}</div>
+            <div class="badge-desc">${b.desc}</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val">🔥 ${state.streak}d</div>
+            <div class="stat-lbl">Ofensiva Atual</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">⚡ ${state.xp}</div>
+            <div class="stat-lbl">XP Acumulado</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${getCompletedCount()}/14</div>
+            <div class="stat-lbl">Dias Concluídos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">${acc}%</div>
+            <div class="stat-lbl">Precisão Geral</div>
+          </div>
+        </div>
+        <div class="week-header"><span class="week-badge">Suas Conquistas</span></div>
+        <div class="badge-grid">${badgesHtml}</div>
+        <div style="margin-top:24px; text-align:center;">
+          <button class="btn-ghost" onclick="resetProgress()">🗑️ Reiniciar Progresso</button>
+        </div>
+      `;
+    }
+
+    window.resetProgress = function() {
+      if (confirm("Deseja apagar todo o progresso e recomeçar do Dia 1?")) {
+        state = defaultState();
+        saveState();
+        updateHeader();
+        activeDay = null;
+        render();
+        showToast("Progresso reiniciado!");
+      }
+    };
+
+    function render() {
+      const main = document.getElementById("mainView");
+      if (activeDay) {
+        main.innerHTML = renderLesson();
+      } else if (currentTab === "home") {
+        main.innerHTML = renderHome();
+      } else if (currentTab === "review") {
+        main.innerHTML = renderReviewTab();
+      } else {
+        main.innerHTML = renderBadgesTab();
+      }
+      main.scrollTop = 0;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeDay = null;
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    updateHeader();
+    render();
+  </script>
+</body>
+</html>
