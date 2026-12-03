@@ -1,0 +1,16 @@
+{
+  "name": "matzero-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MatZero - Cronograma adaptativo de 14 dias de Matemática do Zero com Técnica de Feynman",
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}
