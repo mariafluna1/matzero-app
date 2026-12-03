@@ -1,0 +1,8 @@
+{
+  "appId": "com.matzero.app",
+  "appName": "MatZero",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
